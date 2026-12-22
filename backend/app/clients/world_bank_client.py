@@ -93,3 +93,91 @@ class WorldBankClient(BaseAPIClient):
             page += 1
 
         return all_pages
+
+    def fetch_countries(self) -> list[dict[str, str]]:
+
+        url = "https://api.worldbank.org/v2/country"
+
+        page = 1
+        total_pages = 1
+        countries = []
+
+        params = {
+            "format": "json",
+            "per_page": self.per_page,
+            "page": page
+        }
+
+        while page <= total_pages:
+
+            params["page"] = page
+
+            response = self.get(url, params=params)
+            records = response.json()
+
+            if not isinstance(records, list) or len(records) != 2:
+                raise ValueError("Unexpected World Bank country response")
+
+            metadata, data = records
+
+            if not isinstance(metadata, dict):
+                raise ValueError("Invalid country pagination metadata")
+
+            try:
+                total_pages = int(metadata["pages"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError("Invalid country pagination metadata") from exc
+
+            if total_pages < 0:
+                raise ValueError("Negative pagination metadata received")
+
+            if total_pages == 0:
+                return countries
+
+            if not isinstance(data, list):
+                raise ValueError("Invalid country metadata structure")
+
+            for country in data:
+
+                if not isinstance(country, dict):
+                    raise ValueError("Invalid country record")
+
+                region = country.get("region")
+
+                if not isinstance(region, dict):
+                    raise ValueError("Invalid country region metadata")
+
+                if region.get("value") == "Aggregates":
+                    continue
+
+                country_code = country.get("id")
+
+                if not isinstance(country_code, str) or not country_code:
+                    raise ValueError("Invalid country code in metadata")
+
+                country_name = country.get("name")
+
+                if not isinstance(country_name, str) or not country_name:
+                    raise ValueError("Invalid country name in metadata")
+
+                countries.append({"country_code": country_code,"country_name": country_name})
+
+            page += 1
+
+        return countries
+
+
+if __name__ == "__main__":
+
+    client = WorldBankClient(timeout=60)
+
+    try:
+        codes = client.fetch_countries()
+
+        print("Total country codes:", len(codes))
+        print("AFE included:", "AFE" in codes)
+        print("AFW included:", "AFW" in codes)
+        print("IND included:", "IND" in codes)
+
+    finally:
+        client.close()

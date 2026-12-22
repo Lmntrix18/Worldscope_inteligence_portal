@@ -3,7 +3,7 @@ import unittest
 import requests
 from unittest.mock import Mock, patch
 
-from backend.app.providers.WorldBankProvider import WorldBankProvider
+from backend.app.providers.world_bank_provider import WorldBankProvider
 
 
 class TestHTTPFailure(unittest.TestCase):

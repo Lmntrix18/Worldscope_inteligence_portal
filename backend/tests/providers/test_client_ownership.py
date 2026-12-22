@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import Mock,patch
 
-from backend.app.providers.WorldBankProvider import WorldBankProvider
+from backend.app.providers.world_bank_provider import WorldBankProvider
+
 
 
 class TestClientOwnership(unittest.TestCase):
@@ -24,7 +25,7 @@ class TestClientOwnership(unittest.TestCase):
         mock_client = Mock()
 
         with patch(
-            "backend.app.providers.WorldBankProvider.WorldBankClient",
+            "backend.app.providers.world_bank_provider.WorldBankClient",
         return_value=mock_client
         ):
             provider = WorldBankProvider(data_source_id=1)
